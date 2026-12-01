@@ -1,6 +1,6 @@
 name: window_manager
 description: This plugin allows Flutter desktop apps to resizing and repositioning the window.
-version: 0.7.1
+version: 0.7.2
 homepage: https://leanflutter.dev
 repository: https://github.com/leanflutter/window_manager
 issue_tracker: https://github.com/leanflutter/window_manager/issues
@@ -29,8 +29,8 @@ dependencies:
   flutter:
     sdk: flutter
   ffi: ^2.1.0
-  nativeapi: ^0.6.2
-  nativeapi_flutter: ^0.6.2
+  nativeapi: ^0.6.3
+  nativeapi_flutter: ^0.6.3
 
 dev_dependencies:
   flutter_lints: ^6.0.0

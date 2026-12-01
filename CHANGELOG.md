@@ -1,3 +1,8 @@
+## 0.7.2
+
+* Require nativeapi and nativeapi_flutter 0.6.3 or later.
+* Drop the `material_ui` dependency from widgets ([#612](https://github.com/leanflutter/window_manager/pull/612)).
+
 ## 0.7.1
 
 * Require nativeapi and nativeapi_flutter 0.6.2 or later.
