@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:window_manager/window_manager.dart';
@@ -9,6 +11,7 @@ class _Window extends Window {
   _Window({required this.maximized}) : super.borrowed(0);
 
   bool maximized;
+  bool fullScreen = false;
   int maximizes = 0;
   int unmaximizes = 0;
   int stateReads = 0;
@@ -48,7 +51,7 @@ class _Window extends Window {
   @override
   bool get isFullScreen {
     stateReads++;
-    return false;
+    return fullScreen;
   }
 
   @override
@@ -179,6 +182,61 @@ void main() {
       tester.getRect(find.byType(VirtualWindowFrame)),
     );
   });
+
+  testWidgets('frame paints its border over an opaque child', (tester) async {
+    const surface = Key('surface');
+    final window = _Window(maximized: false);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: RepaintBoundary(
+          key: surface,
+          child: VirtualWindowFrame(
+            window: window,
+            borderColor: const Color(0xFFFF0000),
+            child: const ColoredBox(
+              color: Color(0xFF0000FF),
+              child: SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final boundary = tester.renderObject<RenderRepaintBoundary>(
+      find.byKey(surface),
+    );
+    // Sample the left edge and its immediate neighbor halfway down the frame.
+    Future<void> checkBorder({required bool visible}) async {
+      await tester.pump();
+      final pixels = await tester.runAsync(() async {
+        final image = await boundary.toImage();
+        try {
+          final data = (await image.toByteData())!;
+          final offset = 4 * (image.height ~/ 2) * image.width;
+          return [data.getUint32(offset), data.getUint32(offset + 4)];
+        } finally {
+          image.dispose();
+        }
+      });
+      const redRgba = 0xFF0000FF;
+      const blueRgba = 0x0000FFFF;
+      expect(pixels, [visible ? redRgba : blueRgba, blueRgba]);
+    }
+
+    await checkBorder(visible: true);
+    window.maximized = true;
+    await window.emit(const WindowMaximizedEvent(windowId: 1));
+    await checkBorder(visible: false);
+    window.maximized = false;
+    await window.emit(const WindowRestoredEvent(windowId: 1));
+    await checkBorder(visible: true);
+    window.fullScreen = true;
+    await window.emit(const WindowEnteredFullScreenEvent(windowId: 1));
+    await checkBorder(visible: false);
+    window.fullScreen = false;
+    await window.emit(const WindowExitedFullScreenEvent(windowId: 1));
+    await checkBorder(visible: true);
+  }, skip: !Platform.isLinux);
 
   testWidgets('frame listens only to its own window', (tester) async {
     final a = _Window(maximized: true);

@@ -141,20 +141,18 @@ class _VirtualWindowFrameState extends State<VirtualWindowFrame> {
 
   Widget _buildVirtualWindowFrame(BuildContext context) {
     final isFilling = _isMaximized || _isFullScreen;
-    // Not a Container: its border would pad the child, moving and shrinking
-    // the app's content by the border width.
+    final radius = BorderRadius.circular(isFilling ? 0 : 6);
+    final borderColor =
+        widget.borderColor ??
+        (MediaQuery.maybePlatformBrightnessOf(context) == Brightness.dark
+            ? kFrameBorderDark
+            : kFrameBorderLight);
+
+    // Keep the shadow behind the content. Paint the border over opaque
+    // children without adding padding or tinting the child with the shadow.
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: kTransparent,
-        border: Border.all(
-          color:
-              widget.borderColor ??
-              (MediaQuery.maybePlatformBrightnessOf(context) == Brightness.dark
-                  ? kFrameBorderDark
-                  : kFrameBorderLight),
-          width: isFilling ? 0 : 1,
-        ),
-        borderRadius: BorderRadius.circular(isFilling ? 0 : 6),
+        borderRadius: radius,
         boxShadow: <BoxShadow>[
           if (!isFilling)
             BoxShadow(
@@ -164,9 +162,13 @@ class _VirtualWindowFrameState extends State<VirtualWindowFrame> {
             ),
         ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(isFilling ? 0 : 6),
-        child: widget.child,
+      child: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          border: isFilling ? null : Border.all(color: borderColor),
+          borderRadius: radius,
+        ),
+        child: ClipRRect(borderRadius: radius, child: widget.child),
       ),
     );
   }
