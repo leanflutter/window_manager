@@ -141,7 +141,9 @@ class _VirtualWindowFrameState extends State<VirtualWindowFrame> {
 
   Widget _buildVirtualWindowFrame(BuildContext context) {
     final isFilling = _isMaximized || _isFullScreen;
-    return Container(
+    // Not a Container: its border would pad the child, moving and shrinking
+    // the app's content by the border width.
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: kTransparent,
         border: Border.all(

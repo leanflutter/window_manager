@@ -164,6 +164,22 @@ void main() {
         ),
       );
 
+  testWidgets('frame border does not inset its child', (tester) async {
+    const child = Key('child');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: VirtualWindowFrame(
+          window: _Window(maximized: false),
+          child: const SizedBox.expand(key: child),
+        ),
+      ),
+    );
+    expect(
+      tester.getRect(find.byKey(child)),
+      tester.getRect(find.byType(VirtualWindowFrame)),
+    );
+  });
+
   testWidgets('frame listens only to its own window', (tester) async {
     final a = _Window(maximized: true);
     final b = _Window(maximized: false);
