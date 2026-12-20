@@ -42,6 +42,7 @@ export 'package:nativeapi/nativeapi.dart'
         WindowPropertyChangedEvent,
         WindowResizedEvent,
         WindowRestoredEvent,
+        WindowScaleFactorChangedEvent,
         WindowUndockedEvent;
 export 'package:nativeapi_flutter/nativeapi_flutter.dart'
     show
