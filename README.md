@@ -336,6 +336,7 @@ you are ready.
 - [Linwood Butterfly](https://github.com/LinwoodCloud/Butterfly) - Open source note taking app written in Flutter
 - [RustDesk](https://github.com/rustdesk/rustdesk) - Yet another remote desktop software, written in Rust. Works out of the box, no configuration required. 
 - [Ubuntu Desktop Installer](https://github.com/canonical/ubuntu-desktop-installer) - This project is a modern implementation of the Ubuntu Desktop installer.
+- [Termalin](https://termal.in/) - SSH client for Windows, macOS and Linux with SFTP, remote desktops and a database client, built with Flutter and Rust.
 
 ## API
 
